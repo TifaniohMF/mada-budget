@@ -1,58 +1,62 @@
 # MadaBudget — Projet de MadaKit
 
-MadaBudget est une petite application web hors ligne pour suivre ses revenus et dépenses en ariary (Ar). Elle ne demande ni compte, ni serveur, ni bibliothèque externe.
+**Version 1.1 : plafonds mensuels par catégorie**
 
-## Fonctionnalités implémentées
-- Ajouter des revenus et dépenses avec catégorie et date.
-- Calculer automatiquement le solde, le total des revenus et le total des dépenses.
-- Filtrer l'historique par type.
-- Exporter les transactions en CSV (séparateur `;`, compatible avec les tableurs).
-- Stocker les données localement dans le navigateur (`localStorage`).
-- Interface responsive et en français.
+MadaBudget est une application web légère pour suivre les revenus et dépenses en ariary et définir des limites mensuelles par catégorie. Elle ne demande ni compte, ni serveur distant, ni bibliothèque externe à l'exécution.
+
+## Nouveautés V1.1
+- Définir un plafond en ariary pour une catégorie et un mois.
+- Voir le montant dépensé, le reste disponible et le pourcentage consommé.
+- Repérer visuellement un dépassement.
+- Modifier un plafond en enregistrant une nouvelle valeur pour le même mois et la même catégorie.
+- Supprimer un plafond sans toucher aux transactions.
+- Conserver les transactions de V1.0 grâce à la même clé de stockage.
+
+## Fonctionnalités conservées
+Transactions de revenus/dépenses, totaux, solde, catégories, filtre, export CSV, stockage local et interface responsive.
 
 ## Prérequis
-Un navigateur moderne. Aucun paquet à installer, donc adapté à Ubuntu avec 4 Go de RAM et une connexion limitée.
+Navigateur moderne et Python 3. Node.js 18+ est facultatif et sert uniquement aux tests. Aucune dépendance JavaScript externe.
 
-## Lancer le projet
-Depuis le dossier du projet :
-
+## Lancement
 ```bash
+cd madabudget
 python3 -m http.server 8000
 ```
+Ouvrir http://localhost:8000. Arrêter avec `Ctrl+C`.
 
-Puis ouvrir http://localhost:8000 dans Firefox ou Chromium. Pour arrêter : `Ctrl+C`.
+## Tests automatisés
+Avec Node.js 18 ou supérieur :
+```bash
+node --version
+npm test
+```
+Les tests couvrent validations, extraction du mois, calcul par catégorie/période et dépassement. Ils ne remplacent pas les vérifications manuelles de l'interface.
 
-> Le stockage local est lié au navigateur et à l'appareil. Effacer les données du navigateur peut supprimer les transactions. Utilise régulièrement l'export CSV.
+## Vérifications manuelles recommandées
+1. Ajouter une dépense Alimentation de 12 000 Ar au mois choisi.
+2. Fixer un plafond de 50 000 Ar : 12 000 Ar dépensés et 38 000 Ar restants doivent apparaître.
+3. Ajouter une autre dépense Alimentation de 45 000 Ar dans le même mois : dépassement de 7 000 Ar.
+4. Ajouter une dépense Transport : elle ne doit pas modifier le plafond Alimentation.
+5. Changer de mois, recharger la page et vérifier la persistance.
+6. Exporter les transactions CSV.
 
 ## Arborescence
-
 ```text
 madabudget/
 ├── index.html
 ├── manifest.webmanifest
+├── package.json
 ├── README.md
+├── CHANGELOG.md
 ├── LICENSE
 ├── .gitignore
-└── src/
-    ├── app.js
-    └── styles.css
+├── src/{app.js,domain.js,styles.css}
+└── tests/domain.test.js
 ```
 
-## Vérifications manuelles
-1. Ajouter une dépense de 5 000 Ar : le total des dépenses augmente de 5 000 Ar et le solde diminue.
-2. Ajouter un revenu de 20 000 Ar : le solde devient 15 000 Ar.
-3. Filtrer sur « Dépenses », puis « Revenus ».
-4. Exporter le CSV et vérifier les lignes dans un tableur.
-5. Recharger la page : les transactions doivent être conservées.
-6. Effacer les données et confirmer : la liste et les totaux reviennent à zéro.
-
-Ces vérifications sont proposées ; elles ne sont pas déclarées comme exécutées automatiquement.
-
-## Confidentialité et limites
-Les données restent dans le navigateur. Il n'y a ni synchronisation, ni chiffrement dédié, ni authentification dans cette première version. N'utilise pas un appareil partagé sans protéger ta session. Le CSV exporté est un fichier lisible : garde-le en lieu sûr.
-
-## Place dans MadaKit
-MadaBudget est le premier module : il pose les bases d'une interface web légère, d'une documentation claire et d'une approche « offline-first ». Les prochains outils pourront réutiliser ces conventions sans imposer une architecture serveur prématurée.
+## Stockage et confidentialité
+Les transactions restent dans `madabudget.transactions.v1` et les plafonds dans `madabudget.budgets.v1`. Les données restent dans le navigateur, sans chiffrement applicatif ni synchronisation. Effacer les données du navigateur peut les supprimer. Exporte régulièrement les transactions CSV et protège les appareils partagés. L'export CSV ne comprend pas encore les plafonds.
 
 ## Licence
 MIT — voir `LICENSE`.
