@@ -1,0 +1,10 @@
+{
+  "name": "MadaBudget",
+  "short_name": "MadaBudget",
+  "description": "Suivi privé du budget quotidien en ariary.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6f2",
+  "theme_color": "#14532d",
+  "lang": "fr"
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14532d">
+  <meta name="description" content="Suivi simple et privé du budget quotidien en ariary.">
+  <title>MadaBudget — Mon budget, simplement</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div><p class="eyebrow">MadaKit · Projet 01</p><h1>MadaBudget</h1><p class="tagline">Ton budget quotidien, même sans connexion.</p></div>
+      <span class="privacy">Données sur cet appareil</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="summary" aria-label="Résumé du budget">
+      <article class="metric"><span>Solde actuel</span><strong id="balance">0 Ar</strong></article>
+      <article class="metric"><span>Revenus</span><strong id="income">0 Ar</strong></article>
+      <article class="metric"><span>Dépenses</span><strong id="expenses">0 Ar</strong></article>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">Nouvelle opération</p><h2>Ajouter une transaction</h2></div></div>
+      <form id="transaction-form">
+        <label>Description<input id="description" name="description" maxlength="80" required placeholder="Ex. Transport, riz, salaire"></label>
+        <div class="form-grid">
+          <label>Montant (Ar)<input id="amount" name="amount" type="number" min="1" step="1" required placeholder="Ex. 5000"></label>
+          <label>Type<select id="type" name="type"><option value="expense">Dépense</option><option value="income">Revenu</option></select></label>
+        </div>
+        <div class="form-grid">
+          <label>Catégorie<select id="category" name="category">
+            <option>Alimentation</option><option>Transport</option><option>Logement</option><option>Études</option><option>Santé</option><option>Communication</option><option>Loisirs</option><option>Travail</option><option>Autre</option>
+          </select></label>
+          <label>Date<input id="date" name="date" type="date" required></label>
+        </div>
+        <button type="submit">Enregistrer</button>
+        <p id="form-message" class="message" role="status"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="section-heading list-heading"><div><p class="eyebrow">Historique</p><h2>Mes transactions</h2></div><button id="export" class="secondary" type="button">Exporter CSV</button></div>
+      <div class="filters"><label for="filter-type">Afficher</label><select id="filter-type"><option value="all">Tout</option><option value="expense">Dépenses</option><option value="income">Revenus</option></select></div>
+      <ul id="transaction-list" class="transaction-list"><li class="empty">Aucune transaction. Ajoute ta première opération.</li></ul>
+      <button id="clear" class="danger" type="button">Effacer toutes les données</button>
+    </section>
+    <p class="footnote">MadaBudget ne demande aucun compte et n'envoie aucune donnée sur Internet. Pense à exporter régulièrement une sauvegarde CSV.</p>
+  </main>
+  <script src="src/app.js" defer></script>
+</body>
+</html>
