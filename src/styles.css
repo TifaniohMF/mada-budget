@@ -39,3 +39,10 @@ button:hover{filter:brightness(.94)}.secondary{background:#e8f2e9;color:#14532d}
 .empty{color:#718076;padding:20px 0;text-align:center}
 .footnote{font-size:.8rem;color:#66756b;line-height:1.6;margin:24px 0 40px}
 @media(max-width:600px){.header-inner{align-items:flex-start;flex-direction:column}.summary{grid-template-columns:1fr}.metric{padding:14px}.metric strong{margin-top:3px}.form-grid{grid-template-columns:1fr;gap:0}.list-heading{align-items:flex-start;flex-direction:column}.transaction{align-items:flex-start}.amount{font-size:.9rem}}
+
+/* V1.2 : visualisations légères sans dépendance externe */
+.analysis-summary{margin:12px 0;gap:8px}.analysis-summary .metric{padding:12px;background:#f8faf8;box-shadow:none}.analysis-summary .metric strong{font-size:1.15rem}
+.comparison{padding:12px 14px;border-radius:10px;background:#edf5ee;color:#245b34;font-size:.88rem;line-height:1.5}
+.category-analysis{list-style:none;padding:0;margin:8px 0 0}.category-row{padding:11px 0;border-bottom:1px solid #edf1ed}.category-row:last-child{border-bottom:0}
+.category-row-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.category-amount{font-size:.88rem;font-weight:700;white-space:nowrap}
+.category-track{height:9px;background:#edf1ed;border-radius:99px;overflow:hidden;margin-top:8px}.category-fill{height:100%;background:#238044;border-radius:99px}

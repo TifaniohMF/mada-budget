@@ -27,3 +27,10 @@ test("détecte un dépassement de plafond", () => {
   const result = calculateBudgetStatus(budget({limit:10000}),[tx({amount:12500})]);
   assert.equal(result.spent,12500); assert.equal(result.remaining,-2500); assert.equal(result.exceeded,true);
 });
+
+
+import { summarizeMonth, summarizeExpensesByCategory, compareMonths } from "../src/domain.js";
+test("résume les revenus, dépenses et solde mensuels",()=>{const data=[tx({id:"a",type:"income",amount:100000}),tx({id:"b",amount:25000}),tx({id:"c",amount:5000,category:"Transport"}),tx({id:"d",date:"2027-01-01",amount:9000})];assert.deepEqual(summarizeMonth("2026-12",data),{income:100000,expenses:30000,balance:70000,count:3});});
+test("classe les catégories par montant décroissant",()=>{const data=[tx({id:"a",amount:12000}),tx({id:"b",amount:7000,category:"Transport"}),tx({id:"c",amount:3000}),tx({id:"d",type:"income",amount:90000})];assert.deepEqual(summarizeExpensesByCategory("2026-12",data),[{category:"Alimentation",amount:15000},{category:"Transport",amount:7000}]);});
+test("compare les dépenses avec le mois précédent",()=>{const data=[tx({id:"a",date:"2026-11-02",amount:20000}),tx({id:"b",date:"2026-12-02",amount:25000})];assert.equal(compareMonths("2026-12","2026-11",data).expenseChange,25);});
+test("gère un mois précédent sans dépense",()=>{assert.equal(compareMonths("2026-12","2026-11",[tx({amount:1000})]).expenseChange,null);});

@@ -1,10 +1,15 @@
-# MadaBudget — Projet de MadaKit
+# MadaBudget — Projet 01 de MadaKit
 
-**Version 1.1 : plafonds mensuels par catégorie**
+**Version 1.2 : analyse mensuelle et dépenses par catégorie**
 
 MadaBudget est une application web légère pour suivre les revenus et dépenses en ariary et définir des limites mensuelles par catégorie. Elle ne demande ni compte, ni serveur distant, ni bibliothèque externe à l'exécution.
 
-## Nouveautés V1.1
+## Nouveautés V1.2
+- Synthèse mensuelle des revenus, dépenses et solde.
+- Comparaison avec le mois précédent.
+- Répartition des dépenses par catégorie avec barres CSS sans bibliothèque.
+
+## Fonctionnalités V1.1
 - Définir un plafond en ariary pour une catégorie et un mois.
 - Voir le montant dépensé, le reste disponible et le pourcentage consommé.
 - Repérer visuellement un dépassement.
@@ -52,11 +57,12 @@ madabudget/
 ├── LICENSE
 ├── .gitignore
 ├── src/{app.js,domain.js,styles.css}
-└── tests/domain.test.js
+└──tests/domain.test.js
 ```
 
 ## Stockage et confidentialité
 Les transactions restent dans `madabudget.transactions.v1` et les plafonds dans `madabudget.budgets.v1`. Les données restent dans le navigateur, sans chiffrement applicatif ni synchronisation. Effacer les données du navigateur peut les supprimer. Exporte régulièrement les transactions CSV et protège les appareils partagés. L'export CSV ne comprend pas encore les plafonds.
+
 
 ## Licence
 MIT — voir `LICENSE`.

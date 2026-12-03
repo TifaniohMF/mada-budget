@@ -1,4 +1,4 @@
-import { isValidTransaction, isValidBudget, calculateBudgetStatus } from "./domain.js";
+import { isValidTransaction, isValidBudget, calculateBudgetStatus, summarizeMonth, summarizeExpensesByCategory, compareMonths } from "./domain.js";
 
 const TRANSACTION_KEY = "madabudget.transactions.v1";
 const BUDGET_KEY = "madabudget.budgets.v1";
@@ -11,6 +11,7 @@ const transactionMessage = document.querySelector("#form-message");
 const budgetMessage = document.querySelector("#budget-message");
 const dateInput = document.querySelector("#date");
 const budgetMonthInput = document.querySelector("#budget-month");
+const analysisMonthInput = document.querySelector("#analysis-month");
 
 function localDateString(date = new Date()) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -18,6 +19,7 @@ function localDateString(date = new Date()) {
 function localMonthString() { return localDateString().slice(0, 7); }
 dateInput.value = localDateString();
 budgetMonthInput.value = localMonthString();
+analysisMonthInput.value = localMonthString();
 
 function loadArray(key, validator) {
   try {
@@ -111,7 +113,22 @@ function renderBudgets() {
     budgetList.append(item);
   }
 }
-function render() { renderSummary(); renderTransactions(); renderBudgets(); }
+function previousMonth(month) { const [y,m]=month.split("-").map(Number); const d=new Date(y,m-2,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; }
+function renderAnalysis() {
+ const month=analysisMonthInput.value||localMonthString(), previous=previousMonth(month);
+ const summary=summarizeMonth(month,transactions), comparison=compareMonths(month,previous,transactions);
+ document.querySelector("#month-income").textContent=formatMoney(summary.income);
+ document.querySelector("#month-expenses").textContent=formatMoney(summary.expenses);
+ document.querySelector("#month-balance").textContent=formatMoney(summary.balance);
+ const note=document.querySelector("#month-comparison");
+ if(comparison.previous.expenses===0 && comparison.current.expenses===0) note.textContent=`Aucune dépense enregistrée en ${previous} ou ${month}.`;
+ else if(comparison.expenseChange===null) note.textContent=`Dépenses du mois précédent : 0 Ar. Dépenses actuelles : ${formatMoney(comparison.current.expenses)}.`;
+ else { const delta=comparison.expenseChange, direction=delta>0?"en hausse":delta<0?"en baisse":"stables"; note.textContent=`Dépenses ${direction} de ${Math.abs(delta)} % par rapport à ${previous} (${formatMoney(comparison.previous.expenses)}).`; }
+ const list=document.querySelector("#category-analysis"), categories=summarizeExpensesByCategory(month,transactions); list.replaceChildren();
+ if(!categories.length){list.append(el("li","empty","Aucune dépense pour ce mois."));return;}
+ const max=categories[0].amount; for(const item of categories){const li=el("li","category-row"),top=el("div","category-row-top"); top.append(el("strong","budget-category",item.category),el("span","category-amount",formatMoney(item.amount))); const track=el("div","category-track"),fill=el("div","category-fill"); fill.style.width=`${max?item.amount/max*100:0}%`;track.append(fill);li.append(top,track);list.append(li);}
+}
+function render() { renderSummary(); renderTransactions(); renderBudgets(); renderAnalysis(); }
 
 transactionForm.addEventListener("submit", event => {
   event.preventDefault();
@@ -162,6 +179,7 @@ budgetForm.addEventListener("submit", event => {
 });
 
 budgetMonthInput.addEventListener("change", renderBudgets);
+analysisMonthInput.addEventListener("change", renderAnalysis);
 filter.addEventListener("change", renderTransactions);
 
 document.querySelector("#export").addEventListener("click", () => {

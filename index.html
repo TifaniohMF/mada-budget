@@ -9,7 +9,7 @@
 </head>
 <body>
 <header class="site-header"><div class="wrap header-inner">
-<div><p class="eyebrow">MadaKit · Projet 01 · Version 1.1</p><h1>MadaBudget</h1><p class="tagline">Ton budget quotidien, même sans connexion.</p></div>
+<div><p class="eyebrow">MadaKit · Projet 01 · Version 1.2</p><h1>MadaBudget</h1><p class="tagline">Ton budget quotidien, même sans connexion.</p></div>
 <span class="privacy">Données sur cet appareil</span></div></header>
 <main class="wrap">
 <section class="summary" aria-label="Résumé global">
@@ -44,6 +44,14 @@
 </div>
 <button type="submit">Enregistrer</button><p id="form-message" class="message" role="status"></p>
 </form></section>
+<section class="panel" aria-labelledby="analytics-title">
+<div class="section-heading"><div><p class="eyebrow">Comprendre ses habitudes</p><h2 id="analytics-title">Analyse mensuelle</h2></div></div>
+<p class="intro">Synthèse locale des revenus, dépenses et principales catégories.</p>
+<label>Mois à analyser<input id="analysis-month" type="month"></label>
+<div class="summary analysis-summary"><article class="metric"><span>Revenus du mois</span><strong id="month-income">0 Ar</strong></article><article class="metric"><span>Dépenses du mois</span><strong id="month-expenses">0 Ar</strong></article><article class="metric"><span>Solde du mois</span><strong id="month-balance">0 Ar</strong></article></div>
+<div class="comparison" id="month-comparison" role="status">Comparaison avec le mois précédent indisponible.</div>
+<h3>Dépenses par catégorie</h3><ul id="category-analysis" class="category-analysis"><li class="empty">Aucune dépense pour ce mois.</li></ul>
+</section>
 <section class="panel">
 <div class="section-heading list-heading"><div><p class="eyebrow">Historique</p><h2>Mes transactions</h2></div><button id="export" class="secondary" type="button">Exporter CSV</button></div>
 <div class="filters"><label for="filter-type">Afficher</label><select id="filter-type"><option value="all">Tout</option><option value="expense">Dépenses</option><option value="income">Revenus</option></select></div>

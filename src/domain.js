@@ -29,3 +29,21 @@ export function calculateBudgetStatus(budget, transactions) {
     exceeded: spent > budget.limit
   };
 }
+
+
+export function summarizeMonth(month, transactions) {
+ const selected=transactions.filter(t=>monthOfDate(t.date)===month);
+ const income=selected.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0);
+ const expenses=selected.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0);
+ return {income,expenses,balance:income-expenses,count:selected.length};
+}
+export function summarizeExpensesByCategory(month, transactions) {
+ const totals=new Map();
+ for(const t of transactions) if(t.type==="expense" && monthOfDate(t.date)===month) totals.set(t.category,(totals.get(t.category)||0)+t.amount);
+ return [...totals.entries()].map(([category,amount])=>({category,amount})).sort((a,b)=>b.amount-a.amount||a.category.localeCompare(b.category,"fr"));
+}
+export function compareMonths(currentMonth, previousMonth, transactions) {
+ const current=summarizeMonth(currentMonth,transactions), previous=summarizeMonth(previousMonth,transactions);
+ const expenseChange=previous.expenses===0?(current.expenses===0?0:null):Math.round((current.expenses-previous.expenses)/previous.expenses*100);
+ return {current,previous,expenseChange};
+}
