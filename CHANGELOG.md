@@ -1,13 +1,14 @@
-# Journal des versions
+# Journal des modifications
 
-## 1.2.0 — 3 décembre 2026
-- Synthèse mensuelle, comparaison avec le mois précédent et dépenses par catégorie.
-- Fonctions d’analyse pures et tests supplémentaires.
+## 1.3.0 — 2026-12-03
+- Ajout d'une sauvegarde JSON complète (transactions et plafonds).
+- Ajout d'une restauration JSON avec validation avant remplacement et confirmation.
+- Ajout de l'import CSV compatible avec l'export de MadaBudget.
+- Détection des doublons exacts lors de l'import CSV.
+- Tests du format de sauvegarde et du parseur CSV.
 
-## 1.1.0 — 2 décembre 2026
-- Plafonds mensuels par catégorie, suivi de consommation et alertes de dépassement.
-- Fonctions métier pures et tests natifs Node.js.
-- Conservation de la clé de stockage des transactions V1.0.
+## 1.2.0
+- Synthèse mensuelle, comparaison au mois précédent et répartition des dépenses par catégorie.
 
-## 1.0.0 — 2 décembre 2026
-- Transactions, totaux, filtre et export CSV.
+## 1.1.0
+- Plafonds mensuels par catégorie et suivi des dépassements.

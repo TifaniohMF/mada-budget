@@ -9,7 +9,7 @@
 </head>
 <body>
 <header class="site-header"><div class="wrap header-inner">
-<div><p class="eyebrow">MadaKit · Projet 01 · Version 1.2</p><h1>MadaBudget</h1><p class="tagline">Ton budget quotidien, même sans connexion.</p></div>
+<div><p class="eyebrow">MadaKit · Projet 01 · Version 1.3</p><h1>MadaBudget</h1><p class="tagline">Ton budget quotidien, même sans connexion.</p></div>
 <span class="privacy">Données sur cet appareil</span></div></header>
 <main class="wrap">
 <section class="summary" aria-label="Résumé global">
@@ -54,6 +54,12 @@
 </section>
 <section class="panel">
 <div class="section-heading list-heading"><div><p class="eyebrow">Historique</p><h2>Mes transactions</h2></div><button id="export" class="secondary" type="button">Exporter CSV</button></div>
+<div class="data-tools" aria-label="Import et sauvegarde">
+  <button id="backup-json" class="secondary" type="button">Sauvegarder tout (JSON)</button>
+  <label class="file-control">Restaurer JSON<input id="restore-json" type="file" accept=".json,application/json"></label>
+  <label class="file-control">Importer CSV<input id="import-csv" type="file" accept=".csv,text/csv"></label>
+</div>
+<p class="intro">La sauvegarde JSON inclut transactions et plafonds. La restauration remplace les données actuelles après validation. L'import CSV ajoute les transactions et ignore les doublons exacts.</p>
 <div class="filters"><label for="filter-type">Afficher</label><select id="filter-type"><option value="all">Tout</option><option value="expense">Dépenses</option><option value="income">Revenus</option></select></div>
 <ul id="transaction-list" class="transaction-list"><li class="empty">Aucune transaction. Ajoute ta première opération.</li></ul>
 <button id="clear" class="danger" type="button">Effacer toutes les données</button>

@@ -1,4 +1,4 @@
-import { isValidTransaction, isValidBudget, calculateBudgetStatus, summarizeMonth, summarizeExpensesByCategory, compareMonths } from "./domain.js";
+import { isValidTransaction, isValidBudget, calculateBudgetStatus, summarizeMonth, summarizeExpensesByCategory, compareMonths, validateBackup, parseCSV } from "./domain.js";
 
 const TRANSACTION_KEY = "madabudget.transactions.v1";
 const BUDGET_KEY = "madabudget.budgets.v1";
@@ -31,11 +31,20 @@ let transactions = loadArray(TRANSACTION_KEY, isValidTransaction);
 let budgets = loadArray(BUDGET_KEY, isValidBudget);
 
 function persist() {
+  const oldTransactions = localStorage.getItem(TRANSACTION_KEY);
+  const oldBudgets = localStorage.getItem(BUDGET_KEY);
   try {
     localStorage.setItem(TRANSACTION_KEY, JSON.stringify(transactions));
     localStorage.setItem(BUDGET_KEY, JSON.stringify(budgets));
     return true;
   } catch {
+    // Tente de restaurer les deux anciennes valeurs si une écriture échoue.
+    try {
+      if (oldTransactions === null) localStorage.removeItem(TRANSACTION_KEY);
+      else localStorage.setItem(TRANSACTION_KEY, oldTransactions);
+      if (oldBudgets === null) localStorage.removeItem(BUDGET_KEY);
+      else localStorage.setItem(BUDGET_KEY, oldBudgets);
+    } catch { /* Le navigateur peut refuser toute écriture, même la restauration. */ }
     transactionMessage.textContent = "Stockage impossible : exporte tes données et vérifie l'espace disponible.";
     budgetMessage.textContent = "Stockage impossible : vérifie l'espace disponible du navigateur.";
     return false;
@@ -197,5 +206,52 @@ document.querySelector("#clear").addEventListener("click", () => {
   transactions = []; budgets = []; persist(); render();
   transactionMessage.textContent = "Toutes les données ont été effacées.";
   budgetMessage.textContent = "";
+});
+
+function downloadFile(filename, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement("a"); link.href = url; link.download = filename;
+  document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+}
+
+document.querySelector("#backup-json").addEventListener("click", () => {
+  const backup = { schemaVersion: 1, exportedAt: new Date().toISOString(), transactions, budgets };
+  downloadFile("madabudget-sauvegarde.json", JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
+  transactionMessage.textContent = "Sauvegarde JSON téléchargée : transactions et plafonds inclus.";
+});
+
+document.querySelector("#restore-json").addEventListener("change", async event => {
+  const file = event.target.files?.[0]; if (!file) return;
+  try {
+    const backup = JSON.parse(await file.text());
+    const result = validateBackup(backup);
+    if (!result.valid) throw new Error(result.error);
+    const description = `${result.transactions.length} transaction(s) et ${result.budgets.length} plafond(s)`;
+    if (!confirm(`Remplacer les données actuelles par la sauvegarde (${description}) ? Fais une sauvegarde avant si nécessaire.`)) return;
+    const oldTransactions = transactions, oldBudgets = budgets;
+    transactions = result.transactions; budgets = result.budgets;
+    if (!persist()) { transactions = oldTransactions; budgets = oldBudgets; throw new Error("Écriture impossible : les données en mémoire ont été conservées, vérifie le stockage."); }
+    render(); transactionMessage.textContent = `Restauration réussie : ${description}.`;
+    budgetMessage.textContent = "Les plafonds ont été restaurés.";
+  } catch (error) { transactionMessage.textContent = `Restauration refusée : ${error.message}`; }
+  finally { event.target.value = ""; }
+});
+
+document.querySelector("#import-csv").addEventListener("change", async event => {
+  const file = event.target.files?.[0]; if (!file) return;
+  try {
+    const imported = parseCSV(await file.text());
+    if (!confirm(`Importer ${imported.length} transaction(s) depuis ce CSV ? Les données existantes seront conservées.`)) return;
+    const known = new Set(transactions.map(t => `${t.date}|${t.description}|${t.type}|${t.category}|${t.amount}`));
+    const fresh = [];
+    for (const item of imported) {
+      const key = `${item.date}|${item.description}|${item.type}|${item.category}|${item.amount}`;
+      if (!known.has(key)) { known.add(key); fresh.push({ ...item, id: makeId() }); }
+    }
+    const previous = transactions; transactions = [...transactions, ...fresh];
+    if (!persist()) { transactions = previous; throw new Error("Stockage impossible : libère de l'espace ou exporte tes données."); }
+    render(); transactionMessage.textContent = `${fresh.length} transaction(s) importée(s), ${imported.length - fresh.length} doublon(s) ignoré(s).`;
+  } catch (error) { transactionMessage.textContent = `Import CSV refusé : ${error.message}`; }
+  finally { event.target.value = ""; }
 });
 render();

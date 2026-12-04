@@ -34,3 +34,21 @@ test("résume les revenus, dépenses et solde mensuels",()=>{const data=[tx({id:
 test("classe les catégories par montant décroissant",()=>{const data=[tx({id:"a",amount:12000}),tx({id:"b",amount:7000,category:"Transport"}),tx({id:"c",amount:3000}),tx({id:"d",type:"income",amount:90000})];assert.deepEqual(summarizeExpensesByCategory("2026-12",data),[{category:"Alimentation",amount:15000},{category:"Transport",amount:7000}]);});
 test("compare les dépenses avec le mois précédent",()=>{const data=[tx({id:"a",date:"2026-11-02",amount:20000}),tx({id:"b",date:"2026-12-02",amount:25000})];assert.equal(compareMonths("2026-12","2026-11",data).expenseChange,25);});
 test("gère un mois précédent sans dépense",()=>{assert.equal(compareMonths("2026-12","2026-11",[tx({amount:1000})]).expenseChange,null);});
+
+import { validateBackup, parseCSV } from "../src/domain.js";
+test("valide une sauvegarde complète", () => {
+  const result = validateBackup({schemaVersion:1,transactions:[tx()],budgets:[budget()]});
+  assert.equal(result.valid,true); assert.equal(result.transactions.length,1); assert.equal(result.budgets.length,1);
+});
+test("refuse une sauvegarde incomplète ou contenant des doublons", () => {
+  assert.equal(validateBackup({schemaVersion:2,transactions:[],budgets:[]}).valid,false);
+  assert.equal(validateBackup({schemaVersion:1,transactions:[tx(),tx()],budgets:[]}).valid,false);
+});
+test("importe un CSV exporté par MadaBudget", () => {
+  const csv='\uFEFF"date";"description";"type";"categorie";"montant_Ar"\r\n"2026-12-01";"Repas; marché";"expense";"Alimentation";"12000"';
+  assert.deepEqual(parseCSV(csv),[{date:"2026-12-01",description:"Repas; marché",type:"expense",category:"Alimentation",amount:12000}]);
+});
+test("refuse les lignes CSV invalides et les guillemets non fermés", () => {
+  assert.throws(()=>parseCSV('date;description;type;categorie;montant_Ar\n2026-12-01;Riz;expense;Alimentation;0'),/Ligne 2/);
+  assert.throws(()=>parseCSV('date;description;type;categorie;montant_Ar\n2026-12-01;"Riz;expense;Alimentation;10'),/guillemet/);
+});
